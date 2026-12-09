@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Jogo do Pulo</title>
+
+    <style>
+        body {
+            background-color: #eeeeee;
+            font-family: Arial;
+            text-align: center;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        #jogo {
+            width: 600px;
+            height: 250px;
+            background-color: white;
+            border: 2px solid black;
+            margin: auto;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #personagem {
+            width: 40px;
+            height: 40px;
+            background-color: green;
+            position: absolute;
+            bottom: 0;
+            left: 50px;
+        }
+
+        #obstaculo {
+            width: 25px;
+            height: 45px;
+            background-color: red;
+            position: absolute;
+            bottom: 0;
+            right: 0;
+        }
+
+        button {
+            padding: 10px 20px;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>Jogo do Pulo</h1>
+
+    <h3>Pontuação: <span id="pontos">0</span></h3>
+
+    <div id="jogo">
+        <div id="personagem"></div>
+        <div id="obstaculo"></div>
+    </div>
+
+    <button onclick="iniciar()">Começar</button>
+
+    <p>Pressione ESPAÇO para pular os obstáculos!</p>
+
+    <script>
+        let personagem = document.getElementById("personagem");
+        let obstaculo = document.getElementById("obstaculo");
+        let pontos = document.getElementById("pontos");
+
+        let pulando = false;
+        let jogando = false;
+        let pontuacao = 0;
+        let posicao = 0;
+        let velocidade = 5;
+        let intervalo;
+
+        function pular() {
+            if (pulando || !jogando) {
+                return;
+            }
+
+            pulando = true;
+            posicao = 0;
+
+            let subida = setInterval(function() {
+                posicao += 5;
+                personagem.style.bottom = posicao + "px";
+
+                if (posicao >= 100) {
+                    clearInterval(subida);
+
+                    let descida = setInterval(function() {
+                        posicao -= 5;
+                        personagem.style.bottom = posicao + "px";
+
+                        if (posicao <= 0) {
+                            clearInterval(descida);
+                            pulando = false;
+                        }
+                    }, 20);
+                }
+            }, 20);
+        }
+
+        document.addEventListener("keydown", function(evento) {
+            if (evento.code === "Space") {
+                evento.preventDefault();
+                pular();
+            }
+        });
+
+        function iniciar() {
+            clearInterval(intervalo);
+
+            pontuacao = 0;
+            velocidade = 5;
+            jogando = true;
+
+            pontos.innerText = pontuacao;
+            obstaculo.style.right = "0px";
+            personagem.style.bottom = "0px";
+
+            intervalo = setInterval(function() {
+                let direita = parseInt(obstaculo.style.right || 0);
+
+                direita += velocidade;
+
+                obstaculo.style.right = direita + "px";
+
+                if (direita > 600) {
+                    obstaculo.style.right = "0px";
+
+                    pontuacao++;
+                    pontos.innerText = pontuacao;
+
+                    if (velocidade < 12) {
+                        velocidade++;
+                    }
+                }
+
+                let altura = parseInt(
+                    window.getComputedStyle(personagem).bottom
+                );
+
+                if (direita > 500 && direita < 560 && altura < 40) {
+                    clearInterval(intervalo);
+                    jogando = false;
+                    alert("Fim de jogo! Pontuação: " + pontuacao);
+                }
+
+            }, 20);
+        }
+    </script>
+
+</body>
+</html>
